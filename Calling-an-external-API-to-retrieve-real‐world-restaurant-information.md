@@ -73,3 +73,54 @@ For authentication and billing purposes, Google requires that we register to get
 We don't want other people to use our API key. Therefore, Google provides instructions for restricting usage of the API key to certain addresses owned by our application. All details below on Google's website.
 
 [API Keys on Google's website](https://developers.google.com/maps/documentation/javascript/get-api-key)
+
+### 2. Yelp Fusion API
+
+#### How do we call Yelp Fusion API?
+
+##### a. Search Businesses: Searching for a specific restaurant
+
+The following request returns the twenty best-matching restaurants matching the location `2nd Amendment Pl Dallas` and term `McDonald's`. This request can be used when the user searches for a specific restaurant.
+ 
+```
+curl --request GET \
+     --url 'https://api.yelp.com/v3/businesses/search?location=2nd%20Amendment%20Pl%20Dallas&term=McDonald%27s&categories=restaurants&sort_by=best_match&limit=20' \
+     --header 'Authorization: API_KEY' \
+     --header 'accept: application/json'
+```
+
+[Business search on Yelp's website](https://docs.developer.yelp.com/reference/v3_business_search)
+
+##### b. Search businesses: Using the same API, but to get nearby restaurants
+
+The following request returns the twenty closest restaurants to the specified latitute and longitude. This request would be used to display nearby restaurants to review.
+
+```
+curl --request GET \
+     --url 'https://api.yelp.com/v3/businesses/search?latitude=37.7937&longitude=-122.3965&radius=40000&categories=restaurants&sort_by=best_match&limit=20' \
+     --header 'Authorization: API_KEY' \
+     --header 'accept: application/json'
+```
+
+The `radius` field allows specifying a maximum radius. In this case, the request is using the maximum radius of 40,000 meters, or about 25 miles.
+
+##### c. Business details: Getting details for a specific restaurant
+
+The following request gets details for a business with the specified ID.
+
+```
+curl --request GET \
+     --url https://api.yelp.com/v3/businesses/sljkh378ysajkhd \
+     --header 'Authorization: API_KEY' \
+     --header 'accept: application/json'
+```
+
+We care about two fields returned: `name` and `location` (`location` contains different address components as subfields). It is not immediately clear how we can create a field mask like Google provides. There is a long list of data returned by this API, and it's possible that we get a large response even when we only care about the two aforementioned fields.
+
+[Business details on Yelp's website](https://docs.developer.yelp.com/reference/v3_business_info)
+
+#### How do API Keys work?
+
+We register on Yelp's website and enter app information.
+
+[API Key details on Yelp's website](https://docs.developer.yelp.com/docs/fusion-authentication)
