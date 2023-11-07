@@ -124,3 +124,11 @@ We care about two fields returned: `name` and `location` (`location` contains di
 We register on Yelp's website and enter app information.
 
 [API Key details on Yelp's website](https://docs.developer.yelp.com/docs/fusion-authentication)
+
+## The preferred option
+
+Google Places API may be slightly better adapted to our use case, for the following reasons:
+
+1. Field masking: We can tell Google to only return specific fields that we care about. This reduces the load of the API call.
+2. Request body: Google allows us to add request details to a request body (JSON object), whereas Yelp only allows us to create a query string. It will be easier to create and manipulate a JSON object than it would be to do so for a query string.
+3. Additional Google integrations in the future: We may eventually want to set up user accounts on our website. Google allows third party websites to enable logins with Google. It would be simpler to have integrations with Google for place and account details.
