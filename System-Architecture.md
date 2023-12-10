@@ -4,4 +4,4 @@ The system itself has three main components: A NoSQL database with a reviews tab
 
 # System Architecture Diagram
 
-![download](https://github.com/NickPriv/FryRank/assets/13524231/93b5d315-616e-49e7-90f5-a33a62ab7175)
+![download](https://github.com/NickPriv/FryRank/assets/13524231/61645979-d536-4da0-bcf0-24aa2626ea85)
