@@ -28,6 +28,13 @@ Elastic Beanstalk is free, but you must pay for the resources it utilizes such a
 
 Heroku is another PaaS with an easy-to-understand UI. It does not have a lot of customization compared to other PaaS but has the benefit of being very easy to use and get something running.
 
+## Heroku vs Elastic Beanstalk
+
+We're choosing to go with Heroku for the following reasons:
+* Very quick and simple to deploy (even though it has less customization than AWS)
+* Cost is relatively low
+* Integration with MonogoDB and Spring Boot
+
 
 
 
