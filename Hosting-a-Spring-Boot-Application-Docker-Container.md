@@ -35,7 +35,13 @@ We're choosing to go with Heroku for the following reasons:
 * Cost is relatively low
 * Integration with MonogoDB and Spring Boot
 
+# Issues with hosting and potential solutions
 
+Ultimately, we decided to go with Heroku for hosting the backend and potentially the front end. While Heroku works great for hosting the backend, it is not in its normal flow to host both a frontend react and backend spring boot application in one repo and build and deploy both.
 
+## Solutions
+1. Try to utilize maven resource plugin to help add the react frontend resources into the output artifact. This is the solution I understand the least and utilizes a somewhat obscure plugin (and has no replies or any empirical evidence that it worked). ([Source](https://stackoverflow.com/questions/69901310/deploying-spring-app-with-react-frontend-to-heroku))
+2. Split the react frontend and the spring boot backend into separate repos and build/host them separately. We'd probably want to find a new host for the frontend since heroku does not natively support hosting frontend applications that well. There might exist some buildpacks for react.js, but they would be from 3rd party git repos and would probably be dependent on those repos being maintained. A benefit to this would be a clear separation between client/server. A downside to this would be being dependent on potentially 2 separate resources to keep the app running. ([source](https://www.reddit.com/r/Heroku/comments/k2jnu0/deploying_node_js_react_js_application_to_heroku/))
+3. 
 
 
