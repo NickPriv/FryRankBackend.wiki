@@ -12,4 +12,9 @@ Questions:
 - Do you want achievements (number of reviews)
 - Do you want to be able to like other reviews
 - Do you want to be able to see feeds of other users, for example your friends?
-- 
+- Do you want a conversational character bot (gen AI) to help search good restaurants, or to write a review for you? (Example:
+
+` write me a review with score 9 with positive attributes crispy, salty, written in the voice of the Joker... `
+```
+Ah, the French fries, a delightful concoction of salt and crispiness that tickles the senses just like chaos tickles the mind. Each bite, a reminder of the madness that lurks beneath the surface of our mundane existence. Salty? Oh, they're saltier than a sea of tears shed by those who cling to order in a chaotic world. And crispy? Ha! Crispy enough to make you question the very fabric of reality, just like when I said, 'Why so serious?' These fries, my friends, are not just food; they're a manifesto of anarchy, a rebellion against the blandness of conformity. So go ahead, take a bite, and let these fries be the catalyst for your descent into delicious madness.
+```
