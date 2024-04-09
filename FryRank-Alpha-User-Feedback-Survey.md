@@ -23,3 +23,5 @@ Questions:
 - Do you want to be able to review each item on the menu of a restaurant? For example, review the fries, the cheeseburger, the milkshake, and the chicken nuggets at McDonald's
 - Do you want to be able to view average scores for a restaurant based on the average of each menu item?
 - Do you want a map-based search option like Google Maps, to see the restaurants near you, visually?
+- Which social media websites would you want integrations to? (Select all that apply): Facebook, Instagram, X (FKA Twitter), Truth Social, LinkedIn
+- What would you want to do with those integrations? (Select all that apply): Post my reviews to those websites, Use my account from those websites as my identity on FryRank
