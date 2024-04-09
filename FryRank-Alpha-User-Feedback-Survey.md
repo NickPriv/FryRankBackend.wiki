@@ -10,7 +10,7 @@ Questions:
 - What other features do you want to see?
 - Do you want to pick a character (e.g. floating artichoke man, monk, etc.)
 - Do you want achievements (number of reviews)
-- Do you want to be able to like other reviews
+- Do you want to be able to like other reviews, and/or comment? (Like, comment, or both)
 - Do you want to be able to see feeds of other users, for example your friends?
 - Do you want a conversational character bot (gen AI) to help search good restaurants?
 - Do you want a gen AI character to write a review for you? Example:
