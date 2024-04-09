@@ -25,4 +25,12 @@ Questions:
 - Do you want a map-based search option like Google Maps, to see the restaurants near you, visually?
 - Which social media websites would you want integrations to? (Select all that apply): Facebook, Instagram, X (FKA Twitter), Truth Social, LinkedIn
 - What would you want to do with those integrations? (Select all that apply): Post my reviews to those websites, Use my account from those websites as my identity on FryRank
-- What should the final name be for the application? (Select all that you like): FryRank, FryBook, FrySpace, Frystagram, LinkedFries, Fry Networkm, something else
+- What should the final name be for the application? (Select all that you like): 
+    - FryRank
+    - FryBook
+    - FrySpace
+    - Frystagram
+    - LinkedFries
+    - Fry Network, 
+    - Le Monde des Fries
+    - something else
