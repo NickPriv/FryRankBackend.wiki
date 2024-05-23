@@ -8,7 +8,7 @@ Questions:
 - Do you want to post pictures? Videos?
 - What do you think of a Tik-tok style short form video for reviews?
 - What other features do you want to see?
-- Do you want to pick a character (e.g. floating artichoke man, monk, etc.)
+- Do you want to pick a character (e.g. floating artichoke man, monk, etc.) (avatar that will be your picture for that session or user account if picked)
 - Do you want achievements (number of reviews)
 - Do you want to be able to like other reviews, and/or comment? (Like, comment, or both)
 - Do you want to be able to see feeds of other users, for example your friends?
