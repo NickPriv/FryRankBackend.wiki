@@ -1,6 +1,8 @@
 Goals:
 - Determine the next phase of the project. Features that users would like to see.
 
+We can format this in such a way that it goes: Choose the features you'd like to see: list the features below.
+
 Questions:
 - Do users want more fine-grained scoring criteria (e.g. crispiness, saltiness, etc.), and which categories would they use to rate their fries (besides or in addition to the ones suggested)
 - Do you like the Dr. Seuss character, and would you want to see more of the same character or other characters
