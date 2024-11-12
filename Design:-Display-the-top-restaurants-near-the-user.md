@@ -36,17 +36,17 @@ NearQuery query = NearQuery.near(location).maxDistance(new Distance(10, Metrics.
 GeoResults<Restaurant> = operations.geoNear(query, Restaurant.class);
 ```
 
-#### Collection
+**Risk**: Restaurant locations can change. To mitigate this risk, each review made will make a new write request to the DB which would overwrite the existing location.
+
+### New Database Schema
 ```
 {
     location: {
         type: "Point",
         coordinates: [-73.856077, 40.848447]
     },
-    name: "Morris Park Bake Shop"
+    id: "someRestaurantId"
 }
 ```
-
-Risk: Restaurant locations can change. To mitigate this risk, each review made will make a new write request to the DB which would overwrite the existing entry.
 
 ```
