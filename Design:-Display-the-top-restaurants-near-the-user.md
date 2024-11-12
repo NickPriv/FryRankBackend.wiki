@@ -10,3 +10,43 @@
 2. Restaurants should be query-able by aggregate review
 3. A new frontend page to show the best fries for a certain location
 
+### Proposed Solution
+#### How to query restaurants by location
+To query restaurants by location, all restaurants which have been reviewed will be stored in a new database collection, mapping the restaurant ID (which comes from Google) to its latitude and longitude. 
+
+In the new collection, the location is stored as a [GeoJSON object](https://www.mongodb.com/docs/manual/reference/geojson/#std-label-geospatial-indexes-store-geojson), like this:
+
+```
+location: {
+    type: "Point",
+    coordinates: [-73.856077, 40.848447]
+}
+```
+
+We can then make a query to find all restaurants near that location (within a certain radius), with the following query:
+
+```
+// The user's location, or a manually-selected location
+Point location = new Point(-73.99171, 40.738868);
+
+// Query all restaurants within 10 miles
+NearQuery query = NearQuery.near(location).maxDistance(new Distance(10, Metrics.MILES));
+
+// Get the results
+GeoResults<Restaurant> = operations.geoNear(query, Restaurant.class);
+```
+
+#### Collection
+```
+{
+    location: {
+        type: "Point",
+        coordinates: [-73.856077, 40.848447]
+    },
+    name: "Morris Park Bake Shop"
+}
+```
+
+Risk: Restaurant locations can change. To mitigate this risk, each review made will make a new write request to the DB which would overwrite the existing entry.
+
+```
