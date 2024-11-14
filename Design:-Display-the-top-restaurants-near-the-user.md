@@ -5,7 +5,7 @@
 1. P0: The user can view a list of restaurants near them, with the highest aggregate scores
 2. P1: The user can "explore" by picking a different location other than their current location. E.g. "What are the best fries in New York City?"
 
-###Requirements
+### Requirements
 1. Restaurants with reviews can be queried by location
 2. Restaurants should be query-able by aggregate review
 3. A new frontend page to show the best fries for a certain location
@@ -38,19 +38,35 @@ GeoResults<Restaurant> = operations.geoNear(query, Restaurant.class);
 
 **Risk**: Restaurant locations can change. To mitigate this risk, each review made will make a new write request to the DB which would overwrite the existing location.
 
-### How to aggregate restaurant scores
-Each restaurant will have another `score` field in its collection.
-
-#### Option 1: Update the score field after each review
-When the user opens a page for a restaurant's reviews, we have retrieved all reviews for a restaurant and have computed the average score to display to the user.
-
 ### New Database Schema
+We will adopt the following schema. This will be explained over the remainder of the document.
+
 ```
 {
+    id: "someRestaurantId"
     location: {
         type: "Point",
         coordinates: [-73.856077, 40.848447]
     },
-    id: "someRestaurantId"
+    averageScore: 8.6748473984875698734, // some double with extreme precision, to avoid rounding errors
+    numberOfReviews: 45, // Some int
 }
 ```
+
+### How to aggregate restaurant scores
+Each restaurant will have another `score` field in its collection. The score must be the average of all reviews. In the case of a small number of reviews per restaurant, it would be simple to retrieve all reviews for a restaurant, add the scores together, and then compute a new average every time a review is made. However, with a large volume of reviews, in the thousands for example, this process becomes an expensive one for simply submitting a review. Therefore, we propose something more sophisticated.
+
+We create a scheduled job which computes the average score for each restaurant at that time. This job can run at a reasonable fixed interval. While we have low traffic, an hourly or even daily job is fine. With significant traffic, we may run the job significantly more often; for example, every 15 minutes.
+
+Aggregate Review Calculation Logic:
+
+```
+Iterate through each restaurant in the new restaurant collection. For each restaurant:
+    a. Scan the DB to get all reviews for that restaurant (if there is a large enough number of reviews, pagination of the results may be necessary). For each review:
+        i. Add it to a running sum of the scores for that restaurant.
+        ii. Add 1 to the counted number of reviews for that restaurant.
+    b. Compute the average by dividing the total score by the number of reviews
+    c. Save that as the new average score for that restaurant
+```
+
+It could be more efficient to save the last job's timestamp so that reviews do not need to be re-counted. However, this poses a risk because the time between the timestamp being captured and the scanning taking place could allow for an extra review to be published and then scanned. However small that likelihood is, for now, recalculating the entire score is extremely cheap.
