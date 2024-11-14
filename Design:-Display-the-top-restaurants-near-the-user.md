@@ -48,8 +48,7 @@ We will adopt the following schema. This will be explained over the remainder of
         type: "Point",
         coordinates: [-73.856077, 40.848447]
     },
-    averageScore: 8.6748473984875698734, // some double with extreme precision, to avoid rounding errors
-    numberOfReviews: 45, // Some int
+    averageScore: 8.6748473984875698734 // some double with extreme precision, to avoid rounding errors
 }
 ```
 
@@ -70,3 +69,12 @@ Iterate through each restaurant in the new restaurant collection. For each resta
 ```
 
 It could be more efficient to save the last job's timestamp so that reviews do not need to be re-counted. However, this poses a risk because the time between the timestamp being captured and the scanning taking place could allow for an extra review to be published and then scanned. However small that likelihood is, for now, recalculating the entire score is extremely cheap.
+
+## Implementation
+We use the [Heroku Scheduler](https://elements.heroku.com/addons/scheduler) add-on to spin up a one-time dyno every time we want to run a job. This free add-on can run as frequently as every 10 minutes. However, we can initialize with a daily job to incur the least cost for dyno usage as possible.
+
+I propose setting up an independent microservice in Go which performs this daily sync job. First of all, the service is independent from the existing backend REST application so that the backend web dyno does not need to be started up every time the sync job occurs. Additionally, a one-off dyno only accrues cost while its command is being run. This seems to indicate the dyno will be shut down as soon as the job is finished. In contrast, the web dynos accrue additional unnecessary usage as they stay live for a certain period of time after the last use before finally shutting down. All this is to say that the one-off dyno will reduce cost.
+
+Now why in Go? Well, Go is a popular language for writing backend microservices and can connect to MongoDB. More than anything, it's an opportunity for us to write code in Go. We could also write it in Java and that would be relatively straightforward, but using Go provides us the opportunity to expand our skillset.
+
+Also exciting is that we can see this microservice running a scheduled job as extendable. For example, it could also periodically read review data and feed that to an LLM, so that a chatbot could provide French Fry review information when asked by the user.
