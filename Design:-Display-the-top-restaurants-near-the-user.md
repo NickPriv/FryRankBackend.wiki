@@ -78,3 +78,23 @@ I propose setting up an independent microservice in Go which performs this daily
 Now why in Go? Well, Go is a popular language for writing backend microservices and can connect to MongoDB. More than anything, it's an opportunity for us to write code in Go. We could also write it in Java and that would be relatively straightforward, but using Go provides us the opportunity to expand our skillset.
 
 Also exciting is that we can see this microservice running a scheduled job as extendable. For example, it could also periodically read review data and feed that to an LLM.
+
+To implement: Create a Go file, e.g. `myTask.go`:
+
+```
+package main
+
+import (
+    "fmt"
+    "time"
+)
+
+func main() {
+    fmt.Println("Task executed at:", time.Now())
+    // Your task logic here
+}
+```
+
+Then, set the command `go run mytask.go` as the command for the Heroku Scheduler to execute.
+
+## UI Mocks
