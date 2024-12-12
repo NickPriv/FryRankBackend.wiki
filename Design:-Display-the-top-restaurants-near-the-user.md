@@ -38,22 +38,11 @@ GeoResults<Restaurant> = operations.geoNear(query, Restaurant.class);
 
 **Risk**: Restaurant locations can change. To mitigate this risk, each review made will make a new write request to the DB which would overwrite the existing location.
 
-## New Database Schema
-We will adopt the following schema. This will be explained over the remainder of the document.
-
-```
-{
-    id: "someRestaurantId"
-    location: {
-        type: "Point",
-        coordinates: [-73.856077, 40.848447]
-    },
-    averageScore: 8.6748473984875698734 // some double with extreme precision, to avoid rounding errors
-}
-```
-
 ## How to aggregate restaurant scores
 ### Option 1 (preferred)
+We will create a message queue that receives all new restaurant scores. This queue will have its messages processed by a worker dyno, which can process messages either 1 by 1 or in batches (enabling batch message processing is preferred as it can enable a higher throughput at times when many messages are being published). A message queue solves the problem of having a potential race condition if two write requests are being sent to the DB by FryRank backend simultaneously -- the message queue will receive one or more messages and process them together, making one write request to the DB for each restaurant that appears in those messages.
+
+The average will be computed by adding the score to the `totalScore` of the restaurant and dividing by 1 + `totalReviews` for that restaurant. These two fields will be added to the DB schema, in addition to the average score, to enable the computation of the average to take place.
 
 ### Option 2
 Each restaurant will have another `score` field in its collection. The score must be the average of all reviews. In the case of a small number of reviews per restaurant, it would be simple to retrieve all reviews for a restaurant, add the scores together, and then compute a new average every time a review is made. However, with a large volume of reviews, in the thousands for example, this process becomes an expensive one for simply submitting a review. Therefore, we propose something more sophisticated.
@@ -99,5 +88,21 @@ func main() {
 ```
 
 Then, set the command `go run mytask.go` as the command for the Heroku Scheduler to execute.
+
+## New Database Schema
+We will adopt the following schema.
+
+```
+{
+    id: "someRestaurantId"
+    location: {
+        type: "Point",
+        coordinates: [-73.856077, 40.848447]
+    },
+    totalScore: 167 // a total of every review made (should be a long int to store potentially large values)
+    numberOfReviews: 23 // how many reviews have been made for the restaurant
+    averageScore: 7.26 // a double representing the totalScore / numberOfReviews
+}
+```
 
 # UI Mocks
