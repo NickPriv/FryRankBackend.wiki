@@ -1,17 +1,17 @@
-## What will happen?
+# What will happen?
 > FryRank launches a new feature, "Best fries near me." With this release, "FryRank has become the defacto source of truth for French Fry searching on the internet," according to The Verge. It allows the user to pull out their phone or device wherever they are, click a single button, and get an ordered list of the best-rated french fries near them. They can see the restaurant, its aggregate score, and how many reviews it has. From there, they can simply click in and view the details for any restaurant or add their own review. An excited user named Sui said, "This is amazing because now wherever I travel, I know where to eat the best fries."
 
-## Use Cases
+# Use Cases
 1. P0: The user can view a list of restaurants near them, with the highest aggregate scores
 2. P1: The user can "explore" by picking a different location other than their current location. E.g. "What are the best fries in New York City?"
 
-### Requirements
+## Requirements
 1. Restaurants with reviews can be queried by location
 2. Restaurants should be query-able by aggregate review
 3. A new frontend page to show the best fries for a certain location
 
-## Proposed Solution
-### How to query restaurants by location
+# Proposed Solution
+## How to query restaurants by location
 To query restaurants by location, all restaurants which have been reviewed will be stored in a new database collection, mapping the restaurant ID (which comes from Google) to its latitude and longitude. 
 
 In the new collection, the location is stored as a [GeoJSON object](https://www.mongodb.com/docs/manual/reference/geojson/#std-label-geospatial-indexes-store-geojson), like this:
@@ -38,7 +38,7 @@ GeoResults<Restaurant> = operations.geoNear(query, Restaurant.class);
 
 **Risk**: Restaurant locations can change. To mitigate this risk, each review made will make a new write request to the DB which would overwrite the existing location.
 
-### New Database Schema
+## New Database Schema
 We will adopt the following schema. This will be explained over the remainder of the document.
 
 ```
@@ -52,7 +52,10 @@ We will adopt the following schema. This will be explained over the remainder of
 }
 ```
 
-### How to aggregate restaurant scores
+## How to aggregate restaurant scores
+### Option 1 (preferred)
+
+### Option 2
 Each restaurant will have another `score` field in its collection. The score must be the average of all reviews. In the case of a small number of reviews per restaurant, it would be simple to retrieve all reviews for a restaurant, add the scores together, and then compute a new average every time a review is made. However, with a large volume of reviews, in the thousands for example, this process becomes an expensive one for simply submitting a review. Therefore, we propose something more sophisticated.
 
 We create a scheduled job which computes the average score for each restaurant at that time. This job can run at a reasonable fixed interval. While we have low traffic, an hourly or even daily job is fine. With significant traffic, we may run the job significantly more often; for example, every 15 minutes.
@@ -70,7 +73,7 @@ Iterate through each restaurant in the new restaurant collection. For each resta
 
 It could be more efficient to save the last job's timestamp so that reviews do not need to be re-counted. However, this poses a risk because the time between the timestamp being captured and the scanning taking place could allow for an extra review to be published and then scanned. However small that likelihood is, for now, recalculating the entire score is extremely cheap.
 
-## Implementation
+#### Implementation
 We use the [Heroku Scheduler](https://elements.heroku.com/addons/scheduler) add-on to spin up a one-time dyno every time we want to run a job. This free add-on can run as frequently as every 10 minutes. However, we can initialize with a daily job to incur the least cost for dyno usage as possible.
 
 I propose setting up an independent microservice in Go which performs this daily sync job. First of all, the service is independent from the existing backend REST application so that the backend web dyno does not need to be started up every time the sync job occurs. Additionally, a one-off dyno only accrues cost while its command is being run. This seems to indicate the dyno will be shut down as soon as the job is finished. In contrast, the web dynos accrue additional unnecessary usage as they stay live for a certain period of time after the last use before finally shutting down. All this is to say that the one-off dyno will reduce cost.
@@ -97,4 +100,4 @@ func main() {
 
 Then, set the command `go run mytask.go` as the command for the Heroku Scheduler to execute.
 
-## UI Mocks
+# UI Mocks
