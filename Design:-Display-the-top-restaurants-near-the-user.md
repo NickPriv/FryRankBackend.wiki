@@ -45,6 +45,28 @@ We will create a message queue that receives all new restaurant scores. This que
 The average will be computed by adding the score to the `totalScore` of the restaurant and dividing by 1 + `totalReviews` for that restaurant. These two fields will be added to the DB schema, in addition to the average score, to enable the computation of the average to take place.
 
 ### Option 2
+See the appendix for a description of Option 2.
+
+## New Database Schema
+We will adopt the following schema.
+
+```
+{
+    id: "someRestaurantId" // Restaurant ID, provided by Google
+    location: {
+        type: "Point",
+        coordinates: [-73.856077, 40.848447]
+    },
+    totalScore: 167 // a total of every review made (should be a long int to store potentially large values)
+    numberOfReviews: 23 // how many reviews have been made for the restaurant
+    averageScore: 7.26 // a double representing the totalScore / numberOfReviews
+}
+```
+
+# UI Mocks
+
+# Appendix
+### Option 2
 Each restaurant will have another `score` field in its collection. The score must be the average of all reviews. In the case of a small number of reviews per restaurant, it would be simple to retrieve all reviews for a restaurant, add the scores together, and then compute a new average every time a review is made. However, with a large volume of reviews, in the thousands for example, this process becomes an expensive one for simply submitting a review. Therefore, we propose something more sophisticated.
 
 We create a scheduled job which computes the average score for each restaurant at that time. This job can run at a reasonable fixed interval. While we have low traffic, an hourly or even daily job is fine. With significant traffic, we may run the job significantly more often; for example, every 15 minutes.
@@ -88,21 +110,3 @@ func main() {
 ```
 
 Then, set the command `go run mytask.go` as the command for the Heroku Scheduler to execute.
-
-## New Database Schema
-We will adopt the following schema.
-
-```
-{
-    id: "someRestaurantId"
-    location: {
-        type: "Point",
-        coordinates: [-73.856077, 40.848447]
-    },
-    totalScore: 167 // a total of every review made (should be a long int to store potentially large values)
-    numberOfReviews: 23 // how many reviews have been made for the restaurant
-    averageScore: 7.26 // a double representing the totalScore / numberOfReviews
-}
-```
-
-# UI Mocks
