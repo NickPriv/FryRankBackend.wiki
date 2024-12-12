@@ -6,9 +6,14 @@
 2. The user can "explore" by picking a different location other than their current location. E.g. "What are the best fries in New York City?"
 
 ## Requirements
+### Functional Requirements
 1. Restaurants with reviews can be queried by location
 2. Restaurants should be query-able by aggregate review
 3. A new frontend page to show the best fries for a certain location
+
+### Non-functional requirements
+1. Review average scores are accurate
+2. Review average scores are updated quickly and show up in a search soon after the review is made (e.g. within 30 seconds)
 
 # Proposed Solution
 ## How to query restaurants by location
