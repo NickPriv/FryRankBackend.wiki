@@ -53,7 +53,7 @@ The average will be computed by adding the score to the `totalScore` of the rest
 See the appendix for a description of Option 2.
 
 ## New Database Schema
-We will adopt the following schema.
+We will adopt the following schema, which will be used for a new `restaurants` collection in our MongoDB database.
 
 ```
 {
@@ -67,6 +67,13 @@ We will adopt the following schema.
     averageScore: 7.26 // a double representing the totalScore / numberOfReviews
 }
 ```
+
+## Implementation
+We can leverage AWS SQS and Lambda to host our queue and worker respectively. (Both of these services are advantageous because they are free under significant usage; both are free for under 1 million requests per month).
+
+1. The FryRankBackend Spring service will send a message to the queue after a review is posted and saved to the database.
+2. The queue will push messages to a Lambda worker
+3. The Lambda worker will process messages one-by-one. Note, we can also process messages in batches, but this will increase latency, and assumes a high usage, e.g. accumulate messages over a period of 1 second and process all simultaneously.
 
 # UI Mocks
 
