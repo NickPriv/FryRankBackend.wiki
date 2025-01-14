@@ -13,7 +13,7 @@
 
 ### Non-functional requirements
 1. Review average scores are accurate
-2. Review average scores are updated quickly and show up in a search soon after the review is made (e.g. within 30 seconds)
+2. Review average scores are updated quickly and show up in a search soon after the review is made (e.g. within 5 seconds)
 
 # Proposed Solution
 ## How to query restaurants by location
@@ -31,7 +31,7 @@ location: {
 We can then make a query to find all restaurants near that location (within a certain radius), with the following query:
 
 ```
-// The user's location, or a manually-selected location
+// The user's location, or a manually selected location
 Point location = new Point(-73.99171, 40.738868);
 
 // Query all restaurants within 10 miles
@@ -45,12 +45,15 @@ GeoResults<Restaurant> = operations.geoNear(query, Restaurant.class);
 
 ## How to aggregate restaurant scores
 ### Option 1 (preferred)
+The existing API to create a review 
+
+### Option 2
 We will create a message queue that receives all new restaurant scores. This queue will have its messages processed by a worker dyno, which can process messages either 1 by 1 or in batches (enabling batch message processing is preferred as it can enable a higher throughput at times when many messages are being published). A message queue solves the problem of having a potential race condition if two write requests are being sent to the DB by FryRank backend simultaneously -- the message queue will receive one or more messages and process them together, making one write request to the DB for each restaurant that appears in those messages.
 
 The average will be computed by adding the score to the `totalScore` of the restaurant and dividing by 1 + `totalReviews` for that restaurant. These two fields will be added to the DB schema, in addition to the average score, to enable the computation of the average to take place.
 
-### Option 2
-See the appendix for a description of Option 2.
+### Option 3
+See the appendix for a description of Option 3.
 
 ## New Database Schema
 We will adopt the following schema, which will be used for a new `restaurants` collection in our MongoDB database.
@@ -78,7 +81,7 @@ We can leverage AWS SQS and Lambda to host our queue and worker respectively. (B
 # UI Mocks
 
 # Appendix
-### Option 2
+### Option 3
 Each restaurant will have another `score` field in its collection. The score must be the average of all reviews. In the case of a small number of reviews per restaurant, it would be simple to retrieve all reviews for a restaurant, add the scores together, and then compute a new average every time a review is made. However, with a large volume of reviews, in the thousands for example, this process becomes an expensive one for simply submitting a review. Therefore, we propose something more sophisticated.
 
 We create a scheduled job which computes the average score for each restaurant at that time. This job can run at a reasonable fixed interval. While we have low traffic, an hourly or even daily job is fine. With significant traffic, we may run the job significantly more often; for example, every 15 minutes.
