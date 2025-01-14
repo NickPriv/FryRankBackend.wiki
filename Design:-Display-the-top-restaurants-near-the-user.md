@@ -45,7 +45,12 @@ GeoResults<Restaurant> = operations.geoNear(query, Restaurant.class);
 
 ## How to aggregate restaurant scores
 ### Option 1 (preferred)
-The existing API to create a review 
+The existing API to create a review will be modified to also update the new restaurants table. It will increment the restaurant entry's `totalReviews` and `totalScore` fields, and then calculate the average by dividing the total score by the total reviews, and update the `averageScore` field for that entry.
+
+We also have to refactor the existing upsertion logic. Currently, upserting will occur automatically by MongoDB if a review already exists by that author for that restaurant. However, now we need to know whether to increment the `totalReviews`, or to alternatively change the `totalScore` by the different between the user's old score and their new score. We can have a ready to fetch the review to see if it exists so that we can proceed appropriately.
+
+#### Concerns about data reliability during simultaneous writes
+Let's say there are 10 simultaneous review write requests on the same restaurant. As per the specs above, each review write will have 3 write operations on the restaurants table, `inc(totalScore)`, `inc(totalReviews)`, and `div(totalScore, totalReviews)`. While each single operation is occurring the DB is locked, so each increment will occur one after the next. No matter what, the last request of those 10 must be the `div()` operation, which will set the average score to the appropriate value. There could be intermittent noise as, for example, `totalScore` has been incremented twice while `totalReviews` has only been incremented once. However, the time for the DB to correct itself is only milliseconds long.
 
 ### Option 2
 We will create a message queue that receives all new restaurant scores. This queue will have its messages processed by a worker dyno, which can process messages either 1 by 1 or in batches (enabling batch message processing is preferred as it can enable a higher throughput at times when many messages are being published). A message queue solves the problem of having a potential race condition if two write requests are being sent to the DB by FryRank backend simultaneously -- the message queue will receive one or more messages and process them together, making one write request to the DB for each restaurant that appears in those messages.
