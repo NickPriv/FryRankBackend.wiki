@@ -84,7 +84,24 @@ We will adopt the following schema, which will be used for a new `restaurants` c
 ```
 
 ## Implementation
+A new GET API is created to fetch nearby restaurants, their average scores, and their total number of reviews.
 
+***GET /recommended***
+Input:
+```
+{
+    location: GPS coordinates (either the user's location or a searched location)
+}
+```
+
+Output:
+```
+{
+    restaurants: list of restaurants, each containing the ID, average score, and total number of reviews
+}
+```
+
+We also update the current `createReview` API to write to this new restaurants table. The logic for this has already been described above at the beginning of the "Option 1" section.
 
 # UI Mocks
 
